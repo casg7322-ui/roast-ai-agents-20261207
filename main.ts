@@ -20,6 +20,11 @@ if (charCount < 1 || charCount > 160) {
 if (line.trim().length === 0) {
   throw new Error("line must not be whitespace-only");
 }
+// The judge reads the text exactly as written, so stray padding or
+// doubled spaces would waste characters and dull the landing.
+if (line !== line.trim() || line.includes("  ")) {
+  throw new Error("line must have no leading/trailing or doubled spaces");
+}
 if (/[\n\r]/.test(line)) {
   throw new Error("line must not contain newline characters");
 }
@@ -41,6 +46,11 @@ if (!line.endsWith("rediscover the script.")) {
 }
 if (!line.includes("occasionally")) {
   throw new Error("line must keep 'occasionally', the unreliability sting");
+}
+// The brief aims the roast at overhyped agents themselves, so the
+// target must stay named in the line, not implied.
+if (!line.includes("agent swarm")) {
+  throw new Error("line must name the agent swarm it roasts");
 }
 
 // Write the line to entry.txt inside the output directory only.
