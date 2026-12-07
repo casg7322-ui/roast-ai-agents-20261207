@@ -2,13 +2,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // The entry: one sentence roasting overhyped AI agents.
-// The joke is the economics of the hype. A cheap script that already
-// worked gets replaced by an expensive agent swarm, and the swarm's
-// grand achievement is occasionally finding its way back to the
-// script. The numbers carry the contrast ($5 against $400 a month),
-// and the final words land the turn: "rediscover the script".
+// The joke is a replacement chain. The expensive agent first replaces
+// the cheap script, then replaces the man whose whole job was
+// restarting that script every Monday — and the final words land the
+// dark turn: now nobody can restart the agent. The numbers carry the
+// cost contrast ($400 a month against $5), the Monday ritual is the
+// specific scene, and the tail is a second disaster, not a plea: the
+// replacement replaced the replacement plan.
 const line =
-  "We replaced a $5 script that worked with an agent swarm burning $400 a month to occasionally rediscover the script.";
+  "The $400-a-month agent replaced the $5 script, then replaced the man who restarted it every Monday, and now nobody can restart the agent.";
 
 // Gate self-checks. The sealed scorer accepts UTF-8 text of 1 to 160
 // characters that is not only white space; the bounty also asks for a
@@ -36,21 +38,33 @@ if (terminalMarks.length !== 1 || !line.endsWith(".")) {
   throw new Error("line must be a single sentence ending in one period");
 }
 
-// Craft invariants for this specific joke. The cost contrast and the
-// rediscovery turn are the punch, so guard them against careless edits.
-if (!line.includes("$5 script") || !line.includes("$400 a month")) {
-  throw new Error("line must keep the $5 against $400 cost contrast");
+// Craft invariants for this specific joke. The cost contrast, the
+// replacement chain, and the restart tail are the punch, so guard
+// them against careless edits.
+if (!line.includes("$5 script") || !line.includes("$400-a-month")) {
+  throw new Error("line must keep the $5 against $400-a-month cost contrast");
 }
-if (!line.endsWith("rediscover the script.")) {
+if (!line.endsWith("nobody can restart the agent.")) {
   throw new Error("the punch must land in the final words");
 }
-if (!line.includes("occasionally")) {
-  throw new Error("line must keep 'occasionally', the unreliability sting");
+if (!line.includes("restarted it every Monday")) {
+  throw new Error("line must keep the Monday restart ritual, the specific scene");
 }
 // The brief aims the roast at overhyped agents themselves, so the
 // target must stay named in the line, not implied.
-if (!line.includes("agent swarm")) {
-  throw new Error("line must name the agent swarm it roasts");
+if (!line.includes("agent replaced")) {
+  throw new Error("line must name the agent doing the replacing");
+}
+// The chain needs both beats in order — script first, then the man —
+// and the "now" is what makes the tail permanent instead of a one-off
+// outage. Guard the escalation so an edit cannot flatten it into a
+// single replacement.
+const chainBeats = line.match(/replaced/g) ?? [];
+if (chainBeats.length !== 2) {
+  throw new Error("line must keep both replacement beats: script, then the man");
+}
+if (!line.includes(", and now nobody")) {
+  throw new Error("line must keep 'and now': the restart loss is permanent");
 }
 
 // Write the line to entry.txt inside the output directory only.
